@@ -36,6 +36,14 @@ class ContactFeatureTest extends TestCase
             ->assertSee('name="message"', false);
     }
 
+    public function test_order_support_link_prefills_safe_contact_context(): void
+    {
+        $this->get(route('contact', ['reason' => 'order', 'order_code' => 'ORD-123<script>']))
+            ->assertOk()
+            ->assertSee('value="ORD-123script"', false)
+            ->assertSee('option value="order" selected', false);
+    }
+
     public function test_visitor_can_create_a_contact(): void
     {
         $response = $this->post(route('contact.store'), $this->validPayload());

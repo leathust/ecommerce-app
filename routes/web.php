@@ -31,6 +31,8 @@ use App\Http\Controllers\StorefrontLocaleController;
 use App\Http\Controllers\StorefrontAuthController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\StorefrontHomeProductController;
+use App\Http\Controllers\StorefrontHelpController;
+use App\Http\Controllers\StorefrontOrderTrackingController;
 use App\Http\Controllers\StorefrontProfileController;
 use App\Http\Controllers\WishlistController;
 use App\Models\Product;
@@ -97,8 +99,11 @@ Route::middleware('storefront.locale')->group(function (): void {
     Route::post('/contact', [ContactController::class, 'store'])
         ->middleware('throttle:contact-submissions')
         ->name('contact.store');
-    Route::get('/track-order', [HomeController::class, 'trackOrder'])->name('track-order');
-    Route::get('/help', [HomeController::class, 'help'])->name('help');
+    Route::get('/track-order', [StorefrontOrderTrackingController::class, 'index'])->name('track-order');
+    Route::post('/track-order', [StorefrontOrderTrackingController::class, 'lookup'])
+        ->middleware('throttle:track-order-lookups')
+        ->name('track-order.lookup');
+    Route::get('/help', [StorefrontHelpController::class, 'index'])->name('help');
     Route::get('/language', [StorefrontLocaleController::class, 'legacyRedirect'])->name('language');
     Route::post('/language', [StorefrontLocaleController::class, 'update'])
         ->middleware('throttle:20,1')

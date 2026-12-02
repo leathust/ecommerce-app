@@ -26,7 +26,7 @@ class StorefrontCatalogService
             ->published()
             ->with(['primaryImage', 'category', 'brand']);
 
-        $this->applyFilters($query, $filters, $locale);
+        $this->applyFilters($query, $filters);
         $this->applySort($query, (string) ($filters['sort'] ?? 'newest'), $locale);
 
         $products = $query
@@ -94,22 +94,42 @@ class StorefrontCatalogService
     }
 
     /** @param array<string, mixed> $filters */
-    private function applyFilters(Builder $query, array $filters, string $locale): void
+    private function applyFilters(Builder $query, array $filters): void
     {
         $query
             ->when($filters['category'] ?? [], fn (Builder $builder, array $slugs): Builder => $builder->whereHas('category', fn (Builder $category): Builder => $category->whereIn('slug', $slugs)))
             ->when($filters['brand'] ?? [], fn (Builder $builder, array $slugs): Builder => $builder->whereHas('brand', fn (Builder $brand): Builder => $brand->whereIn('slug', $slugs)))
             ->when(isset($filters['min_price']), fn (Builder $builder): Builder => $builder->where('price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn (Builder $builder): Builder => $builder->where('price', '<=', $filters['max_price']))
-            ->when($filters['q'] ?? null, function (Builder $builder, string $term) use ($locale): void {
-                $name = $locale === 'en' ? 'name_en' : 'name_vi';
-                $fallback = $locale === 'en' ? 'name_vi' : 'name_en';
-                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
-                $builder->where(function (Builder $search) use ($name, $fallback, $escaped): void {
-                    $search->where($name, 'like', "%{$escaped}%")
-                        ->orWhere($fallback, 'like', "%{$escaped}%")
-                        ->orWhere('sku', 'like', "%{$escaped}%");
-                });
+            ->when($filters['q'] ?? null, function (Builder $builder, string $term): void {
+                $terms = preg_split('/\\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                $productColumns = ['name_vi', 'name_en', 'sku', 'slug', 'description_vi', 'description_en'];
+
+                foreach ($terms as $searchTerm) {
+                    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $searchTerm);
+                    $builder->where(function (Builder $search) use ($productColumns, $escaped): void {
+                        foreach ($productColumns as $index => $column) {
+                            $method = $index === 0 ? 'where' : 'orWhere';
+                            $search->{$method}($column, 'like', "%{$escaped}%");
+                        }
+
+                        $search->orWhereHas('brand', function (Builder $brand) use ($escaped): void {
+                            $brand->where(function (Builder $brandSearch) use ($escaped): void {
+                                $brandSearch->where('name_vi', 'like', "%{$escaped}%")
+                                    ->orWhere('name_en', 'like', "%{$escaped}%")
+                                    ->orWhere('slug', 'like', "%{$escaped}%");
+                            });
+                        });
+
+                        $search->orWhereHas('category', function (Builder $category) use ($escaped): void {
+                            $category->where(function (Builder $categorySearch) use ($escaped): void {
+                                $categorySearch->where('name_vi', 'like', "%{$escaped}%")
+                                    ->orWhere('name_en', 'like', "%{$escaped}%")
+                                    ->orWhere('slug', 'like', "%{$escaped}%");
+                            });
+                        });
+                    });
+                }
             });
     }
 

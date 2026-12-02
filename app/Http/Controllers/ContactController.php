@@ -7,16 +7,24 @@ use App\Mail\ContactSubmissionMail;
 use App\Models\Contact;
 use App\Support\SystemMailMetadata;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Throwable;
 
 class ContactController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
+        $reason = (string) $request->query('reason', '');
+        $orderCode = trim((string) $request->query('order_code', ''));
+
         return view('frontend.contact', [
             'reasons' => Contact::REASONS,
+            'contactDefaults' => [
+                'reason' => array_key_exists($reason, Contact::REASONS) ? $reason : '',
+                'order_code' => preg_replace('/[^A-Za-z0-9-]/', '', $orderCode) ? substr(preg_replace('/[^A-Za-z0-9-]/', '', $orderCode), 0, 50) : '',
+            ],
         ]);
     }
 

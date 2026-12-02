@@ -92,7 +92,7 @@
               <select id="c-topic" name="reason" required>
                 <option value="">Chọn nội dung</option>
                 @foreach ($reasons as $value => $label)
-                  <option value="{{ $value }}" @selected(old('reason') === $value)>{{ $label }}</option>
+                  <option value="{{ $value }}" @selected(old('reason', $contactDefaults['reason'] ?? '') === $value)>{{ $label }}</option>
                 @endforeach
               </select>
               @error('reason')<small style="color:#b91c1c">{{ $message }}</small>@enderror
@@ -100,7 +100,7 @@
 
             <div class="field">
               <label for="c-order">Mã đơn hàng (nếu có)</label>
-              <input id="c-order" type="text" name="order_code" value="{{ old('order_code') }}" maxlength="50" placeholder="Ví dụ: SPR-204418">
+            <input id="c-order" type="text" name="order_code" value="{{ old('order_code', $contactDefaults['order_code'] ?? '') }}" maxlength="50" placeholder="Ví dụ: SPR-204418">
               @error('order_code')<small style="color:#b91c1c">{{ $message }}</small>@enderror
             </div>
 
