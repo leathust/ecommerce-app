@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AdminAuditLogIndexRequest;
 use App\Models\AdminAuditLog;
+use App\Models\Faq;
 use App\Models\Menu;
 use App\Models\Role;
 use App\Models\User;
@@ -16,6 +17,7 @@ class AdminAuditLogController extends Controller
     private const SUBJECT_TYPES = [
         'user' => User::class,
         'role' => Role::class,
+        'faq' => Faq::class,
         'menu' => Menu::class,
     ];
 

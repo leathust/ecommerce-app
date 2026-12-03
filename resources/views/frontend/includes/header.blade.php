@@ -9,11 +9,19 @@
           {{ $storefrontSettings['name'] }}
       </a>
 
-      <form class="search" role="search" action="{{ route('shop') }}" method="GET">
-        <input type="search" name="q" value="{{ request()->routeIs('shop') ? request()->query('q', '') : '' }}" placeholder="{{ __('frontend.header.search_placeholder') }}" aria-label="{{ __('frontend.header.search_aria') }}" autocomplete="off" />
+      <form class="search" role="search" action="{{ route('shop') }}" method="GET" data-search-form data-suggestions-url="{{ route('storefront.search.suggestions') }}">
+        <input type="search" name="q" value="{{ request()->routeIs('shop') ? request()->query('q', '') : '' }}" placeholder="{{ __('frontend.header.search_placeholder') }}" aria-label="{{ __('frontend.header.search_aria') }}" autocomplete="off" data-search-input data-loading-text="{{ __('frontend.header.search_loading') }}" data-no-results-text="{{ __('frontend.header.search_no_results') }}" data-error-text="{{ __('frontend.header.search_error') }}" data-result-count-text="{{ __('frontend.header.search_result_count') }}" role="combobox" aria-autocomplete="list" aria-controls="storefront-search-suggestions" aria-expanded="false" />
         <button type="submit" aria-label="{{ __('frontend.header.search_button') }}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         </button>
+        <div class="search-suggestions" data-search-suggestions hidden>
+          <div class="search-suggestions__status" data-search-status role="status" aria-live="polite"></div>
+          <div class="search-suggestions__loading" data-search-loading hidden aria-hidden="true">
+            <span class="search-suggestions__spinner" aria-hidden="true"></span>
+            <span>{{ __('frontend.header.search_loading') }}</span>
+          </div>
+          <ul id="storefront-search-suggestions" class="search-suggestions__list" data-search-list role="listbox" aria-label="{{ __('frontend.header.search_suggestions') }}"></ul>
+        </div>
       </form>
 
       <div class="icon-row">

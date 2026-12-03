@@ -20,6 +20,166 @@
     if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) setDrawer(false);
   });
 
+  // Header product suggestions: progressive enhancement over the native GET form.
+  const searchForm = document.querySelector('[data-search-form]');
+  if (searchForm) {
+    const searchInput = searchForm.querySelector('[data-search-input]');
+    const suggestions = searchForm.querySelector('[data-search-suggestions]');
+    const list = searchForm.querySelector('[data-search-list]');
+    const status = searchForm.querySelector('[data-search-status]');
+    const loading = searchForm.querySelector('[data-search-loading]');
+    let searchTimer = null;
+    let requestController = null;
+    let requestSequence = 0;
+    let activeIndex = -1;
+
+    const setOpen = (open) => {
+      if (!suggestions || !searchInput) return;
+      suggestions.hidden = !open;
+      searchInput.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        activeIndex = -1;
+        searchInput.removeAttribute('aria-activedescendant');
+      }
+    };
+
+    const setLoading = (isLoading) => {
+      searchInput?.setAttribute('aria-busy', String(isLoading));
+      if (!loading) return;
+      loading.hidden = !isLoading;
+      loading.setAttribute('aria-hidden', String(!isLoading));
+    };
+
+    const setActive = (index) => {
+      if (!list || !searchInput) return;
+      const items = Array.from(list.querySelectorAll('[role="option"]'));
+      items.forEach((item, itemIndex) => {
+        const active = itemIndex === index;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-selected', String(active));
+      });
+      activeIndex = index;
+      if (items[index]) searchInput.setAttribute('aria-activedescendant', items[index].id);
+      else searchInput.removeAttribute('aria-activedescendant');
+    };
+
+    const render = (items, query) => {
+      if (!list || !status) return;
+      list.replaceChildren();
+      setActive(-1);
+      if (!items.length) {
+        status.textContent = query ? searchInput?.dataset.noResultsText || '' : '';
+        return;
+      }
+      status.textContent = searchInput?.dataset.resultCountText?.replace(':count', String(items.length)) || '';
+      items.slice(0, 10).forEach((item, index) => {
+        const option = document.createElement('li');
+        option.id = `search-suggestion-${item.id}`;
+        option.className = 'search-suggestions__item';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        const link = document.createElement('a');
+        link.className = 'search-suggestions__link';
+        link.href = item.url;
+        link.tabIndex = -1;
+        const image = document.createElement('img');
+        image.className = 'search-suggestions__image';
+        image.src = item.image_url;
+        image.alt = item.image_alt || item.name;
+        image.loading = 'lazy';
+        const body = document.createElement('span');
+        body.className = 'search-suggestions__body';
+        const name = document.createElement('strong');
+        name.className = 'search-suggestions__name';
+        name.textContent = item.name;
+        const meta = document.createElement('span');
+        meta.className = 'search-suggestions__meta';
+        meta.textContent = [item.sku, item.category_name, item.formatted_price].filter(Boolean).join(' · ');
+        body.append(name, meta);
+        link.append(image, body);
+        option.append(link);
+        option.addEventListener('mouseenter', () => setActive(index));
+        list.append(option);
+      });
+    };
+
+    const loadSuggestions = async () => {
+      if (!searchInput) return;
+      const query = searchInput.value.trim();
+      requestController?.abort();
+      const requestId = ++requestSequence;
+      if (query.length < 2) {
+        setLoading(false);
+        if (list) list.replaceChildren();
+        if (status) status.textContent = '';
+        setOpen(false);
+        return;
+      }
+      const controller = new AbortController();
+      requestController = controller;
+      const startedAt = performance.now();
+      setOpen(true);
+      setLoading(true);
+      if (status) status.textContent = searchInput.dataset.loadingText || '';
+      if (list) list.replaceChildren();
+      try {
+        const url = new URL(searchForm.dataset.suggestionsUrl, window.location.origin);
+        url.searchParams.set('q', query);
+        const response = await fetch(url, {
+          headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Search suggestions failed: ${response.status}`);
+        const payload = await response.json();
+        const remaining = 180 - (performance.now() - startedAt);
+        if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
+        if (controller.signal.aborted || requestId !== requestSequence) return;
+        render(Array.isArray(payload.data) ? payload.data : [], query);
+      } catch (error) {
+        if (error.name !== 'AbortError' && requestId === requestSequence) {
+          if (list) list.replaceChildren();
+          if (status) status.textContent = searchInput.dataset.errorText || '';
+        }
+      } finally {
+        if (requestId === requestSequence) {
+          setLoading(false);
+          requestController = null;
+        }
+      }
+    };
+
+    searchInput.dataset.loadingText = searchInput.dataset.loadingText || '';
+    searchInput.addEventListener('input', () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(loadSuggestions, 280);
+    });
+    searchInput.addEventListener('keydown', (event) => {
+      const items = list ? Array.from(list.querySelectorAll('[role="option"]')) : [];
+      if (event.key === 'Escape') {
+        if (!suggestions?.hidden) {
+          event.preventDefault();
+          setOpen(false);
+        }
+        return;
+      }
+      if (!items.length || !['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return;
+      if (event.key === 'Enter' && activeIndex >= 0 && items[activeIndex]) {
+        event.preventDefault();
+        items[activeIndex].querySelector('a')?.click();
+        return;
+      }
+      if (event.key === 'Enter') return;
+      event.preventDefault();
+      const next = event.key === 'ArrowDown'
+        ? (activeIndex + 1) % items.length
+        : (activeIndex - 1 + items.length) % items.length;
+      setActive(next);
+    });
+    document.addEventListener('click', (event) => {
+      if (!searchForm.contains(event.target)) setOpen(false);
+    });
+  }
+
   // Shared language switcher: desktop utility bar and mobile drawer.
   const languageSwitchers = Array.from(document.querySelectorAll('[data-language-switcher]'));
   const languageTrigger = (switcher) => switcher.querySelector('[data-language-trigger]');

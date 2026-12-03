@@ -3,12 +3,14 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminAuditLogController;
+use App\Http\Controllers\AdminAccountController;
 use App\Http\Controllers\AdminBrandController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminContactController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\AdminHomeBannerController;
+use App\Http\Controllers\AdminFaqController;
 use App\Http\Controllers\AdminMenuController;
 use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AdminPaymentReconciliationController;
@@ -34,6 +36,7 @@ use App\Http\Controllers\StorefrontHomeProductController;
 use App\Http\Controllers\StorefrontHelpController;
 use App\Http\Controllers\StorefrontOrderTrackingController;
 use App\Http\Controllers\StorefrontProfileController;
+use App\Http\Controllers\StorefrontSearchController;
 use App\Http\Controllers\WishlistController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
@@ -93,6 +96,9 @@ Route::middleware('storefront.locale')->group(function (): void {
             ->name('cart.clear');
     });
     Route::get('/shop', [HomeController::class, 'shop'])->name('shop');
+    Route::get('/search/suggestions', [StorefrontSearchController::class, 'suggestions'])
+        ->middleware('throttle:storefront-search-suggestions')
+        ->name('storefront.search.suggestions');
     Route::get('/products', [HomeController::class, 'products'])->name('products');
     Route::get('/products/{storefrontProduct:slug}', [HomeController::class, 'product'])->name('products.show');
     Route::get('/contact', [ContactController::class, 'create'])->name('contact');
@@ -129,6 +135,13 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware(['auth', 'active', 'admin'])->group(function (): void {
         Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('account', [AdminAccountController::class, 'profile'])->name('account.profile');
+        Route::patch('account/profile', [AdminAccountController::class, 'updateProfile'])
+            ->middleware('throttle:profile-mutations')
+            ->name('account.profile.update');
+        Route::put('account/password', [AdminAccountController::class, 'updatePassword'])
+            ->middleware('throttle:profile-mutations')
+            ->name('account.password.update');
         Route::get('brands', [AdminBrandController::class, 'index'])->middleware('permission:brands.view')->name('brands.index');
         Route::get('brands/create', [AdminBrandController::class, 'create'])->middleware('permission:brands.create')->name('brands.create');
         Route::post('brands', [AdminBrandController::class, 'store'])->middleware('permission:brands.create')->name('brands.store');
@@ -157,6 +170,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('home-banners/{homeBanner}/edit', [AdminHomeBannerController::class, 'edit'])->middleware('permission:banners.update')->name('home-banners.edit');
         Route::put('home-banners/{homeBanner}', [AdminHomeBannerController::class, 'update'])->middleware('permission:banners.update')->name('home-banners.update');
         Route::delete('home-banners/{homeBanner}', [AdminHomeBannerController::class, 'destroy'])->middleware('permission:banners.delete')->name('home-banners.destroy');
+        Route::get('faqs', [AdminFaqController::class, 'index'])->middleware('permission:faqs.view')->name('faqs.index');
+        Route::get('faqs/create', [AdminFaqController::class, 'create'])->middleware('permission:faqs.create')->name('faqs.create');
+        Route::post('faqs', [AdminFaqController::class, 'store'])->middleware('permission:faqs.create')->name('faqs.store');
+        Route::get('faqs/{faq}/edit', [AdminFaqController::class, 'edit'])->middleware('permission:faqs.update')->name('faqs.edit');
+        Route::put('faqs/{faq}', [AdminFaqController::class, 'update'])->middleware('permission:faqs.update')->name('faqs.update');
+        Route::delete('faqs/{faq}', [AdminFaqController::class, 'destroy'])->middleware('permission:faqs.delete')->name('faqs.destroy');
 
         Route::middleware('permission:dashboard.view')->group(function (): void {
             Route::get('dashboard', [AdminController::class, 'dashboard'])->name('dashboard');

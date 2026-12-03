@@ -36,6 +36,10 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
         });
 
+        RateLimiter::for('storefront-search-suggestions', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+
         RateLimiter::for('newsletter-subscriptions', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });

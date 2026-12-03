@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AdminAuditLog;
+use App\Models\Faq;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AdminAuditService;
@@ -150,6 +151,52 @@ class AdminAuditLogTest extends TestCase
                 'unknown' => 'hidden',
             ]),
         );
+    }
+
+    public function test_faq_audit_events_can_be_filtered_and_detail_is_safe(): void
+    {
+        $faq = Faq::create([
+            'question_vi' => 'FAQ audit VI',
+            'question_en' => 'FAQ audit EN',
+            'answer_vi' => 'Answer VI',
+            'answer_en' => 'Answer EN',
+            'sort_order' => 1,
+            'status' => true,
+        ]);
+        $audit = AdminAuditLog::create([
+            'actor_id' => $this->superAdmin->id,
+            'action' => 'faq.updated',
+            'subject_type' => Faq::class,
+            'subject_id' => $faq->id,
+            'before_values' => [
+                'faq' => ['question_en' => '<script>alert(1)</script>', 'api_token' => 'private-token'],
+                'unexpected_private_data' => 'must-not-render',
+            ],
+            'after_values' => [
+                'faq' => ['question_en' => 'Safe FAQ', 'password' => 'plain-secret'],
+            ],
+        ]);
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('admin.access-logs.index', [
+                'subject_type' => 'faq',
+                'subject_id' => $faq->id,
+                'action' => 'faq.updated',
+            ]))
+            ->assertOk()
+            ->assertViewHas('audits', fn ($audits) => $audits->total() === 1 && $audits->first()->is($audit))
+            ->assertSee('FAQ #'.$faq->id)
+            ->assertSee('Cập nhật FAQ');
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('admin.access-logs.show', $audit))
+            ->assertOk()
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertSee('[REDACTED]')
+            ->assertDontSee('private-token')
+            ->assertDontSee('plain-secret')
+            ->assertDontSee('must-not-render');
     }
 
     private function audit(

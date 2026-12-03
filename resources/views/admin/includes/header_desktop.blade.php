@@ -84,25 +84,37 @@
                     </div>
                   </div>
                   <div class="account-wrap">
-                    <div class="account-item clearfix js-item-menu" role="button" tabindex="0" aria-haspopup="true" aria-label="Account menu">
-                      <div class="image"><img src="{{ asset('assets/admin/images/icon/avatar-01.jpg') }}" alt="{{ auth()->user()->name }}"></div>
-                      <div class="content"><a class="js-acc-btn" href="#">{{ auth()->user()->name }}</a></div>
-                      <div class="account-dropdown js-dropdown">
+                    <div class="account-item clearfix js-item-menu">
+                      <button class="account-trigger js-acc-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="admin-account-menu">
+                        <span class="image"><img src="{{ asset('assets/admin/images/icon/avatar-01.jpg') }}" alt="{{ auth()->user()->name }}"></span>
+                        <span class="content"><span class="account-name">{{ auth()->user()->name }}</span></span>
+                        <i class="fa-solid fa-chevron-down account-trigger__chevron" aria-hidden="true"></i>
+                      </button>
+                      <div id="admin-account-menu" class="account-dropdown js-dropdown" role="menu" aria-label="Account menu">
                         <div class="info clearfix">
-                          <div class="image"><a href="#"><img src="{{ asset('assets/admin/images/icon/avatar-01.jpg') }}" alt="{{ auth()->user()->name }}"></a></div>
+                          <div class="image"><img src="{{ asset('assets/admin/images/icon/avatar-01.jpg') }}" alt="{{ auth()->user()->name }}"></div>
                           <div class="content">
-                            <h5 class="name"><a href="#">{{ auth()->user()->name }}</a></h5><span class="email">{{ auth()->user()->email }}</span>
+                            <h5 class="name">{{ auth()->user()->name }}</h5>
+                            <span class="email">{{ auth()->user()->email }}</span>
                           </div>
                         </div>
                         <div class="account-dropdown__body">
-                          <div class="account-dropdown__item"><a href="#"><i class="fa-solid fa-user"></i>Account</a></div>
-                          <div class="account-dropdown__item"><a href="#"><i class="fa-solid fa-gear"></i>Setting</a></div>
-                          <div class="account-dropdown__item"><a href="#"><i class="fa-solid fa-sack-dollar"></i>Billing</a></div>
+                          <div class="account-dropdown__item">
+                            <a href="{{ route('admin.account.profile') }}" class="{{ request()->routeIs('admin.account.*') ? 'active' : '' }}" role="menuitem" @if(request()->routeIs('admin.account.*')) aria-current="page" @endif><i class="fa-solid fa-user" aria-hidden="true"></i><span>Account</span></a>
+                          </div>
+                          @can('settings.view')
+                            <div class="account-dropdown__item">
+                              <a href="{{ route('admin.settings.index') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" role="menuitem" @if(request()->routeIs('admin.settings.*')) aria-current="page" @endif><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Setting</span></a>
+                            </div>
+                          @endcan
+                          <div class="account-dropdown__item account-dropdown__item--disabled" aria-disabled="true">
+                            <span><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Billing</span><small>Not available</small></span>
+                          </div>
                         </div>
                         <div class="account-dropdown__footer">
                           <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
-                            <button class="btn w-100 text-start" type="submit"><i class="fa-solid fa-power-off"></i> Đăng xuất</button>
+                            <button class="account-menu-action" type="submit" role="menuitem"><i class="fa-solid fa-power-off" aria-hidden="true"></i><span>Đăng xuất</span></button>
                           </form>
                         </div>
                       </div>

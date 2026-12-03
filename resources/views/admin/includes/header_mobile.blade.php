@@ -19,6 +19,8 @@
         @can('dashboard.view')
           <li><a href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i>Tổng quan</a></li>
         @endcan
+        <li class="{{ request()->routeIs('admin.account.*') ? 'active' : '' }}"><a href="{{ route('admin.account.profile') }}" @if(request()->routeIs('admin.account.*')) aria-current="page" @endif><i class="fa-solid fa-user"></i>Account</a></li>
+        <li class="navbar-mobile__disabled" aria-disabled="true"><span><i class="fa-solid fa-sack-dollar"></i>Billing <small>Not available</small></span></li>
         @can('categories.view')
           <li><a href="{{ route('admin.categories.index') }}"><i class="fa-solid fa-folder-tree"></i>Danh mục</a></li>
         @endcan
@@ -56,6 +58,9 @@
         @endcan
         @can('menus.view')
           <li class="{{ request()->routeIs('admin.menus.*') ? 'active' : '' }}"><a href="{{ route('admin.menus.index') }}"><i class="fa-solid fa-diagram-project"></i>Menu website</a></li>
+        @endcan
+        @can('faqs.view')
+          <li class="{{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}"><a href="{{ route('admin.faqs.index') }}"><i class="fa-solid fa-circle-question"></i>FAQ</a></li>
         @endcan
       </ul>
     </div>

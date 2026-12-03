@@ -17,8 +17,13 @@ class RolePermissionSeeder extends Seeder
         $addonPermissionNames = [
             'menus.view', 'menus.create', 'menus.update', 'menus.delete',
             'banners.view', 'banners.create', 'banners.update', 'banners.delete',
+            'faqs.view', 'faqs.create', 'faqs.update', 'faqs.delete',
         ];
         $permissions = [
+            'faqs.view' => 'Xem FAQ trong admin',
+            'faqs.create' => 'Tạo FAQ',
+            'faqs.update' => 'Cập nhật FAQ',
+            'faqs.delete' => 'Xóa FAQ',
             'dashboard.view' => 'Xem trang tổng quan quản trị',
             'products.view' => 'Xem sản phẩm',
             'products.create' => 'Tạo sản phẩm',
@@ -80,6 +85,7 @@ class RolePermissionSeeder extends Seeder
                     'users.view', 'users.create', 'users.update', 'users.delete',
                     'roles.view', 'audit.view',
                     'settings.view', 'settings.update',
+                    'faqs.view', 'faqs.create', 'faqs.update', 'faqs.delete',
                     'menus.view', 'menus.create', 'menus.update', 'menus.delete',
                     'banners.view', 'banners.create', 'banners.update', 'banners.delete',
                 ],
@@ -107,6 +113,7 @@ class RolePermissionSeeder extends Seeder
                 'description' => 'Nhân viên hỗ trợ khách hàng',
                 'permissions' => [
                     'dashboard.view',
+                    'faqs.view',
                     'orders.view',
                     'customers.view',
                     'contacts.view', 'contacts.update',

@@ -102,6 +102,12 @@
           </li>
         @endcan
 
+        @can('faqs.view')
+          <li class="{{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.faqs.index') }}"><i class="fa-solid fa-circle-question"></i>FAQ</a>
+          </li>
+        @endcan
+
         @can('dashboard.view')
           @php($templateMenuActive = request()->routeIs('admin.charts', 'admin.tables*', 'admin.data-tables', 'admin.forms.*', 'admin.calendar', 'admin.maps', 'admin.inbox', 'admin.kanban', 'admin.notifications', 'admin.documentation'))
           <li class="{{ $templateMenuActive ? 'active' : '' }} has-sub">

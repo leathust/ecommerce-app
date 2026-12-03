@@ -50,6 +50,10 @@ class IamSchemaTest extends TestCase
         $this->assertCount(count(Role::ADMIN_ROLES), $systemRoles);
         $this->assertTrue($systemRoles->every(fn (Role $role) => $role->is_admin && $role->is_system));
         $this->assertDatabaseHas('permissions', ['name' => 'audit.view']);
+        $this->assertDatabaseHas('permissions', ['name' => 'faqs.view']);
+        $this->assertDatabaseHas('permissions', ['name' => 'faqs.create']);
+        $this->assertDatabaseHas('permissions', ['name' => 'faqs.update']);
+        $this->assertDatabaseHas('permissions', ['name' => 'faqs.delete']);
 
         $admin = User::factory()->create();
         $admin->roles()->attach(Role::where('name', 'admin')->firstOrFail());
@@ -58,6 +62,21 @@ class IamSchemaTest extends TestCase
         $this->assertTrue($admin->hasPermission('audit.view'));
         $this->assertFalse($admin->hasPermission('roles.manage'));
         $this->assertFalse($admin->hasPermission('permissions.manage'));
+        $this->assertTrue($admin->hasPermission('faqs.view'));
+        $this->assertTrue($admin->hasPermission('faqs.create'));
+        $this->assertTrue($admin->hasPermission('faqs.update'));
+        $this->assertTrue($admin->hasPermission('faqs.delete'));
+
+        $support = User::factory()->create();
+        $support->roles()->attach(Role::where('name', 'customer_support')->firstOrFail());
+        $this->assertTrue($support->hasPermission('faqs.view'));
+        $this->assertFalse($support->hasPermission('faqs.create'));
+        $this->assertFalse($support->hasPermission('faqs.update'));
+        $this->assertFalse($support->hasPermission('faqs.delete'));
+
+        $catalogManager = User::factory()->create();
+        $catalogManager->roles()->attach(Role::where('name', 'catalog_manager')->firstOrFail());
+        $this->assertFalse($catalogManager->hasPermission('faqs.view'));
 
         $superAdmin = User::factory()->create();
         $superAdmin->roles()->attach(Role::where('name', Role::SUPER_ADMIN)->firstOrFail());

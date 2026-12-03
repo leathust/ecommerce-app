@@ -949,6 +949,86 @@ body.app .m-table th {
   padding-bottom: 8px;
 }
 
+/* FAQ list: keep bilingual content readable as stacked cards on phones. */
+body.app .faq-form__locale {
+  border: 1px solid var(--m-border, #e5e7eb);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--m-surface-subtle, #fafafa);
+}
+
+body.app .faq-form__status {
+  border: 1px solid var(--m-border, #e5e7eb);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+body.app .faq-table__answer {
+  color: var(--m-text-muted, #6b7280);
+  max-width: 720px;
+  white-space: normal;
+}
+
+@media (max-width: 767.98px) {
+  body.app .faq-form__locale {
+    padding: 12px;
+  }
+
+  body.app .faq-table {
+    display: block;
+    min-width: 0;
+  }
+
+  body.app .faq-table thead {
+    display: none;
+  }
+
+  body.app .faq-table tbody,
+  body.app .faq-table tr,
+  body.app .faq-table td {
+    display: block;
+    width: 100%;
+  }
+
+  body.app .faq-table tr {
+    border: 1px solid var(--m-border, #e5e7eb);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+  }
+
+  body.app .faq-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  body.app .faq-table td {
+    border: 0;
+    display: grid;
+    grid-template-columns: minmax(76px, 30%) minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 0;
+    white-space: normal;
+  }
+
+  body.app .faq-table td::before {
+    color: var(--m-text-muted, #6b7280);
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  body.app .faq-table td[colspan] {
+    display: block;
+    text-align: center;
+  }
+
+  body.app .faq-table td[colspan]::before {
+    content: none;
+  }
+}
+
 body.app .m-table td.num {
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -8596,4 +8676,248 @@ body.app .demo-label {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-bottom: 6px;
+}
+
+/* ============================================================================
+   Task 17.4 — Account menu trigger, states and responsive boundary
+   ============================================================================ */
+body.app .account-item .account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--m-radius-sm);
+  background: transparent;
+  color: var(--m-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+body.app .account-item .account-trigger:hover,
+body.app .account-item .account-trigger:focus-visible {
+  background: var(--m-surface-2);
+  outline: none;
+}
+
+body.app .account-trigger .image {
+  float: none;
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+body.app .account-trigger .image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.app .account-trigger .content {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+body.app .account-trigger .account-name {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  color: var(--m-text);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.app .account-trigger__chevron {
+  color: var(--m-text-faint);
+  font-size: 10px;
+  transition: transform 160ms ease;
+}
+
+body.app .account-item.show-dropdown .account-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+body.app .account-dropdown__item a.active {
+  background: var(--m-accent-soft);
+  color: var(--m-accent);
+  font-weight: 600;
+}
+
+body.app .account-dropdown__item a.active i {
+  color: var(--m-accent);
+}
+
+body.app .account-dropdown__item--disabled {
+  padding: 9px 16px;
+  color: var(--m-text-faint);
+  cursor: not-allowed;
+  font-size: 13.5px;
+}
+
+body.app .account-dropdown__item--disabled > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+body.app .account-dropdown__item--disabled i {
+  width: 16px;
+  color: var(--m-text-faint);
+  text-align: center;
+}
+
+body.app .account-dropdown__item--disabled small {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+body.app .account-dropdown__footer form {
+  margin: 0;
+}
+
+body.app .account-dropdown__footer .account-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--m-danger);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+body.app .account-dropdown__footer .account-menu-action:hover,
+body.app .account-dropdown__footer .account-menu-action:focus-visible {
+  background: var(--m-surface-2);
+  outline: none;
+}
+
+body.app .account-dropdown__footer .account-menu-action i {
+  width: 16px;
+  margin: 0;
+  color: var(--m-danger);
+  text-align: center;
+}
+
+body.app .navbar-mobile__disabled {
+  padding: 10px 15px;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+body.app .navbar-mobile__disabled span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+body.app .navbar-mobile__disabled i {
+  width: 20px;
+  text-align: center;
+}
+
+body.app .navbar-mobile__disabled small {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+@media (max-width: 991.98px) {
+  body.app .account-item .account-trigger {
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+    justify-content: center;
+    border-radius: 999px;
+  }
+
+  body.app .account-trigger .content,
+  body.app .account-trigger__chevron {
+    display: none;
+  }
+
+  body.app .account-dropdown {
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.app .account-trigger__chevron,
+  body.app .account-dropdown {
+    transition: none;
+  }
+}
+
+/* Final avatar clamp: legacy theme selectors also target `.image` descendants
+   inside the account menu. Keep the trigger itself a single compact row. */
+body.app .header-desktop .account-wrap,
+body.app .header-desktop .account-item {
+  width: auto !important;
+  max-width: 240px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+}
+
+body.app .header-desktop .account-item .account-trigger {
+  width: auto !important;
+  max-width: 240px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+}
+
+body.app .header-desktop .account-item .account-trigger > .image,
+body.app .header-desktop .account-item .account-trigger > .image img {
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  flex: 0 0 32px !important;
+  object-fit: cover !important;
+}
+
+body.app .header-desktop .account-item .account-trigger > .content {
+  display: block !important;
+  width: auto !important;
+  max-width: 150px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+body.app .header-desktop .account-item .account-trigger__chevron {
+  flex: 0 0 auto !important;
+}
+
+@media (max-width: 991.98px) {
+  body.app .header-desktop .account-wrap,
+  body.app .header-desktop .account-item,
+  body.app .header-desktop .account-item .account-trigger {
+    width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+
+  body.app .header-desktop .account-item .account-trigger > .content,
+  body.app .header-desktop .account-item .account-trigger__chevron {
+    display: none !important;
+  }
 }

@@ -28,6 +28,7 @@ class AdminAuditService
         'location',
         'parent_id',
         'banner',
+        'faq',
         'transaction',
     ];
 

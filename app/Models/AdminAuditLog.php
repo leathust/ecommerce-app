@@ -32,6 +32,9 @@ class AdminAuditLog extends Model
         'payment.manual_matched' => 'Khớp giao dịch thanh toán thủ công',
         'payment.manual_ignored' => 'Bỏ qua giao dịch thanh toán',
         'payment.refund_note_added' => 'Ghi chú hoàn tiền thanh toán',
+        'faq.created' => 'Tạo FAQ',
+        'faq.updated' => 'Cập nhật FAQ',
+        'faq.deleted' => 'Xóa FAQ',
     ];
 
     public const SUBJECT_LABELS = [
@@ -40,6 +43,7 @@ class AdminAuditLog extends Model
         'setting' => 'Cài đặt hệ thống',
         'menu' => 'Menu website',
         'sepay_transaction' => 'Giao dịch SePay',
+        'faq' => 'FAQ',
     ];
 
     public const UPDATED_AT = null;
@@ -85,6 +89,7 @@ class AdminAuditLog extends Model
             Setting::class => self::SUBJECT_LABELS['setting'],
             Menu::class => self::SUBJECT_LABELS['menu'],
             SePayTransaction::class => self::SUBJECT_LABELS['sepay_transaction'],
+            Faq::class => self::SUBJECT_LABELS['faq'],
             default => class_basename($this->subject_type),
         };
     }

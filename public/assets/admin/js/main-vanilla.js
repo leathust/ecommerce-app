@@ -1357,27 +1357,80 @@ function initTopbarDropdowns() {
 
   let openIndex = -1;
 
+  const triggerFor = (item) => find(item, '.js-acc-btn') || item;
+  const dropdownFor = (item) => find(item, '.js-dropdown');
+
+  const closeAll = (restoreFocus = false) => {
+    menu.forEach((item) => {
+      removeClass(item, 'show-dropdown');
+      const trigger = triggerFor(item);
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && item === menu[openIndex] && typeof trigger.focus === 'function') trigger.focus();
+    });
+    openIndex = -1;
+  };
+
+  const setOpen = (item, index, shouldFocus = false) => {
+    const isOpen = hasClass(item, 'show-dropdown');
+    closeAll();
+    if (isOpen) return;
+
+    addClass(item, 'show-dropdown');
+    openIndex = index;
+    const trigger = triggerFor(item);
+    trigger.setAttribute('aria-expanded', 'true');
+    if (shouldFocus) {
+      const dropdown = dropdownFor(item);
+      const firstItem = dropdown && dropdown.querySelector('[role="menuitem"]');
+      if (firstItem && typeof firstItem.focus === 'function') firstItem.focus();
+    }
+  };
+
   menu.forEach((item, index) => {
-    on(item, 'click', (e) => {
-      e.preventDefault();
+    const trigger = triggerFor(item);
+    trigger.setAttribute('aria-expanded', 'false');
+
+    on(trigger, 'click', (e) => {
+      if (trigger === item) e.preventDefault();
+      e.stopPropagation();
       const rightSidebar = $('.js-right-sidebar');
       if (rightSidebar) removeClass(rightSidebar, 'show-sidebar');
+      setOpen(item, index);
+    });
 
-      if (index === openIndex) {
-        toggleClass(item, 'show-dropdown');
-        openIndex = -1;
-      } else {
-        menu.forEach((m) => removeClass(m, 'show-dropdown'));
-        toggleClass(item, 'show-dropdown');
-        openIndex = index;
+    on(trigger, 'keydown', (e) => {
+      if (!['Enter', ' ', 'ArrowDown', 'Escape'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'Escape') {
+        closeAll(true);
+        return;
       }
+      setOpen(item, index, e.key === 'ArrowDown');
+    });
+
+    const dropdown = dropdownFor(item);
+    if (!dropdown) return;
+    on(dropdown, 'keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAll(true);
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const items = Array.from(dropdown.querySelectorAll('[role="menuitem"]'));
+      const currentIndex = items.indexOf(document.activeElement);
+      if (currentIndex === -1) return;
+      e.preventDefault();
+      const nextIndex = (currentIndex + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+      items[nextIndex].focus();
     });
   });
 
-  on(document.body, 'click', () => {
-    menu.forEach((m) => removeClass(m, 'show-dropdown'));
-    openIndex = -1;
+  on(document, 'keydown', (e) => {
+    if (e.key === 'Escape' && openIndex !== -1) closeAll(true);
   });
+
+  on(document.body, 'click', () => closeAll());
 
   $$('.js-item-menu, .js-dropdown').forEach((el) => {
     on(el, 'click', (e) => e.stopPropagation());

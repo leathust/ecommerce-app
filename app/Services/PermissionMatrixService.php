@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 class PermissionMatrixService
 {
     private const MODULES = [
+        'faqs' => ['label' => 'FAQ', 'description' => 'Quáº£n lÃ½ cÃ¢u há»i thÆ°á»ng gáº·p hiá»‡n thá»‹ trÃªn Help.'],
         'dashboard' => ['label' => 'Tổng quan', 'description' => 'Truy cập dashboard quản trị.'],
         'catalog' => ['label' => 'Danh mục & sản phẩm', 'description' => 'Sản phẩm, danh mục và thương hiệu.'],
         'orders' => ['label' => 'Đơn hàng', 'description' => 'Xem và xử lý quy trình đơn hàng.'],
